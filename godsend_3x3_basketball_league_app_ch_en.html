@@ -289,6 +289,9 @@
                 <button onclick="switchTab('brackets')" id="tabBtnBrackets" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white">
                     <i class="fa-solid fa-sitemap mr-1.5"></i> <span id="tabBracketsText">附加賽及盃碟碗決賽</span>
                 </button>
+                <button onclick="switchTab('finalranking')" id="tabBtnFinalRanking" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-trophy mr-1.5"></i> <span id="tabFinalRankingText">最終排名</span>
+                </button>
                 <button onclick="switchTab('schedule')" id="tabBtnSchedule" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white">
                     <i class="fa-solid fa-calendar-days mr-1.5"></i> <span id="tabScheduleText">官方賽程表</span>
                 </button>
@@ -397,6 +400,30 @@
                     <tbody id="standingsBody" class="divide-y divide-gray-800">
                         <!-- Standings Rows Rendered via JS -->
                     </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section: Final Ranking -->
+        <div id="sectionFinalRanking" class="hidden bg-gray-900 border border-gray-800 rounded-2xl p-4 shadow-xl overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-white flex items-center">
+                    <i class="fa-solid fa-trophy text-amber-500 mr-2"></i>
+                    <span id="finalRankingTitle">最終排名</span>
+                </h3>
+                <span class="text-xs text-gray-400" id="finalRankingSub">按盃、碟、碗賽結果及附加賽指定陣容顯示第 1 至第 10 名</span>
+            </div>
+            <div class="overflow-x-auto custom-scrollbar border border-gray-800 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead class="bg-gray-950 text-gray-400 font-bold border-b border-gray-800">
+                        <tr>
+                            <th class="px-4 py-3 text-center" id="finalThRank">排名</th>
+                            <th class="px-4 py-3" id="finalThTeam">隊伍名稱</th>
+                            <th class="px-4 py-3" id="finalThDivision">所屬組別</th>
+                            <th class="px-4 py-3" id="finalThStatus">狀態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="finalRankingBody" class="divide-y divide-gray-800"></tbody>
                 </table>
             </div>
         </div>
@@ -679,6 +706,18 @@
                 tabMatrix: "10x10 交叉對戰矩陣",
                 tabStandings: "聯賽排名榜",
                 tabBrackets: "附加賽及盃碟碗決賽",
+                tabFinalRanking: "最終排名",
+                finalRankingTitle: "最終排名",
+                finalRankingSub: "按盃、碟、碗賽結果及附加賽指定陣容顯示第 1 至第 10 名",
+                finalThRank: "排名",
+                finalThTeam: "隊伍名稱",
+                finalThDivision: "所屬組別",
+                finalThStatus: "狀態",
+                finalConfirmed: "已確定",
+                finalPending: "待確定",
+                finalCup: "盃賽",
+                finalPlate: "碟賽",
+                finalBowl: "碗賽",
                 btnExport: "匯出數據",
                 matrixTitle: "GODSEND 3X3 官方交叉對戰表",
                 matrixSub: "（實時顯示各隊交手勝負與比分）",
@@ -838,6 +877,18 @@
                 tabMatrix: "10x10 Match Matrix",
                 tabStandings: "League Standings",
                 tabBrackets: "Play-In & Finals",
+                tabFinalRanking: "Final Ranking",
+                finalRankingTitle: "Final Ranking",
+                finalRankingSub: "Final positions 1–10 based on Cup, Plate and Bowl assignments",
+                finalThRank: "Rank",
+                finalThTeam: "Team",
+                finalThDivision: "Division",
+                finalThStatus: "Status",
+                finalConfirmed: "Confirmed",
+                finalPending: "Pending",
+                finalCup: "Cup",
+                finalPlate: "Plate",
+                finalBowl: "Bowl",
                 btnExport: "Export CSV",
                 matrixTitle: "GODSEND 3X3 Match Matrix",
                 matrixSub: "(Live head-to-head results & scores)",
@@ -1055,9 +1106,17 @@
             document.getElementById('tabMatrixText').innerText = t.tabMatrix;
             document.getElementById('tabStandingsText').innerText = t.tabStandings;
             document.getElementById('tabBracketsText').innerText = t.tabBrackets;
+            document.getElementById('tabFinalRankingText').innerText = t.tabFinalRanking;
             document.getElementById('tabScheduleText').innerText = t.scheduleTitle;
             document.getElementById('tabVideosText').innerText = t.videosTab;
             document.getElementById('btnExportText').innerText = t.btnExport;
+
+            document.getElementById('finalRankingTitle').innerText = t.finalRankingTitle;
+            document.getElementById('finalRankingSub').innerText = t.finalRankingSub;
+            document.getElementById('finalThRank').innerText = t.finalThRank;
+            document.getElementById('finalThTeam').innerText = t.finalThTeam;
+            document.getElementById('finalThDivision').innerText = t.finalThDivision;
+            document.getElementById('finalThStatus').innerText = t.finalThStatus;
 
             // Matrix
             document.getElementById('matrixHeaderTitle').innerText = t.matrixTitle;
@@ -1257,19 +1316,21 @@
             const btnMatrix = document.getElementById('tabBtnMatrix');
             const btnStandings = document.getElementById('tabBtnStandings');
             const btnBrackets = document.getElementById('tabBtnBrackets');
+            const btnFinalRanking = document.getElementById('tabBtnFinalRanking');
             const btnSchedule = document.getElementById('tabBtnSchedule');
             const btnVideos = document.getElementById('tabBtnVideos');
 
             const secMatrix = document.getElementById('sectionMatrix');
             const secStandings = document.getElementById('sectionStandings');
             const secBrackets = document.getElementById('sectionBrackets');
+            const secFinalRanking = document.getElementById('sectionFinalRanking');
             const secSchedule = document.getElementById('sectionSchedule');
             const secVideos = document.getElementById('sectionVideos');
 
-            [btnMatrix, btnStandings, btnBrackets, btnSchedule, btnVideos].forEach(b => {
+            [btnMatrix, btnStandings, btnBrackets, btnFinalRanking, btnSchedule, btnVideos].forEach(b => {
                 b.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white";
             });
-            [secMatrix, secStandings, secBrackets, secSchedule, secVideos].forEach(s => s.classList.add('hidden'));
+            [secMatrix, secStandings, secBrackets, secFinalRanking, secSchedule, secVideos].forEach(s => s.classList.add('hidden'));
 
             if (tab === 'matrix') {
                 btnMatrix.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
@@ -1280,6 +1341,9 @@
             } else if (tab === 'brackets') {
                 btnBrackets.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
                 secBrackets.classList.remove('hidden');
+            } else if (tab === 'finalranking') {
+                btnFinalRanking.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
+                secFinalRanking.classList.remove('hidden');
             } else if (tab === 'schedule') {
                 btnSchedule.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
                 secSchedule.classList.remove('hidden');
@@ -1517,11 +1581,77 @@
             document.getElementById('bracketBowlChampion').innerText = bracketCustom.bowl_champion || unset;
         }
 
+        function renderFinalRanking() {
+            const tbody = document.getElementById('finalRankingBody');
+            if (!tbody) return;
+
+            const t = i18n[currentLang];
+            const unset = t.finalPending;
+
+            const first = bracketCustom.cup_champion || "";
+            const cupFinalTeams = [bracketCustom.cup_r1, bracketCustom.c57_w].filter(Boolean);
+            const cupRunner = cupFinalTeams.find(team => team && team !== first) || "";
+            const cupSemifinalLoser = [bracketCustom.c57_a, bracketCustom.c57_b].find(team =>
+                team && team !== bracketCustom.c57_w
+            ) || "";
+
+            const plateChampion = bracketCustom.plate_champion || "";
+            const plateFinalTeams = [bracketCustom.plate_d4, bracketCustom.p56_w].filter(Boolean);
+            const plateRunner = plateFinalTeams.find(team => team && team !== plateChampion) || "";
+            const plateSemifinalLoser = [bracketCustom.p56_a, bracketCustom.p56_b].find(team =>
+                team && team !== bracketCustom.p56_w
+            ) || "";
+
+            const bowlChampion = bracketCustom.bowl_champion || "";
+            const bowlRunner = [bracketCustom.b52_w, bracketCustom.b53_w].find(team =>
+                team && team !== bowlChampion
+            ) || "";
+
+            const rows = [
+                { rank: 1, team: first, division: t.finalCup },
+                { rank: 2, team: cupRunner, division: t.finalCup },
+                { rank: 3, team: cupSemifinalLoser, division: t.finalCup },
+                { rank: 4, team: plateChampion, division: t.finalPlate },
+                { rank: 5, team: plateRunner, division: t.finalPlate },
+                { rank: 6, team: plateSemifinalLoser, division: t.finalPlate },
+                { rank: 7, team: bowlChampion, division: t.finalBowl },
+                { rank: 8, team: bowlRunner, division: t.finalBowl },
+                { rank: 9, team: bracketCustom.b52_l || "", division: t.finalBowl },
+                { rank: 10, team: bracketCustom.b53_l || "", division: t.finalBowl }
+            ];
+
+            tbody.innerHTML = rows.map((row, index) => {
+                let rankBadge = `<span class="font-bold text-gray-400">${row.rank}</span>`;
+                if (index === 0) rankBadge = `<span class="w-8 h-8 rounded-full bg-amber-500 text-black font-black text-sm flex items-center justify-center mx-auto">1</span>`;
+                if (index === 1) rankBadge = `<span class="w-8 h-8 rounded-full bg-gray-300 text-black font-black text-sm flex items-center justify-center mx-auto">2</span>`;
+                if (index === 2) rankBadge = `<span class="w-8 h-8 rounded-full bg-amber-700 text-white font-black text-sm flex items-center justify-center mx-auto">3</span>`;
+
+                const confirmed = Boolean(row.team);
+                const teamName = row.team || unset;
+                const status = confirmed ? t.finalConfirmed : t.finalPending;
+                const statusClass = confirmed
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                    : "bg-gray-800 text-gray-400 border-gray-700";
+
+                return `
+                    <tr class="hover:bg-gray-800/50 transition ${confirmed ? '' : 'opacity-75'}">
+                        <td class="px-4 py-3 text-center">${rankBadge}</td>
+                        <td class="px-4 py-3 font-bold ${confirmed ? 'text-white' : 'text-gray-500'}">${teamName}</td>
+                        <td class="px-4 py-3 text-gray-300">${row.division}</td>
+                        <td class="px-4 py-3">
+                            <span class="inline-block rounded-full border px-2 py-1 text-[10px] font-bold ${statusClass}">${status}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         function renderAllViews() {
             const standings = calculateStandings();
             renderStandingsTable(standings);
             renderMatrixTable();
             renderBrackets();
+            renderFinalRanking();
             renderMatchHistory();
         }
 
