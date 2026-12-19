@@ -144,6 +144,7 @@
                                 <option value="NORMAL">正常比分</option>
                                 <option value="FORFEIT_A">隊伍A缺席 (0-21)</option>
                                 <option value="FORFEIT_B">隊伍B缺席 (21-0)</option>
+                                <option value="FORFEIT_BOTH">雙方棄權 (0-0)</option>
                                 <option value="RESET_UNPLAYED">重置為未賽</option>
                             </select>
                         </div>
@@ -291,6 +292,9 @@
                 <button onclick="switchTab('schedule')" id="tabBtnSchedule" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white">
                     <i class="fa-solid fa-calendar-days mr-1.5"></i> <span id="tabScheduleText">官方賽程表</span>
                 </button>
+                <button onclick="switchTab('videos')" id="tabBtnVideos" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white">
+                    <i class="fa-brands fa-youtube mr-1.5"></i> <span id="tabVideosText">比賽影片</span>
+                </button>
             </div>
             <div class="flex items-center space-x-2">
                 <button onclick="exportDataCSV()" class="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold" title="Export CSV">
@@ -320,6 +324,32 @@
                 title="官方賽程表"
                 class="w-full h-[70vh] min-h-[480px] rounded-xl border border-gray-800 bg-gray-950"
                 loading="lazy"></iframe>
+        </section>
+
+        <!-- Team Videos Playlist -->
+        <section id="sectionVideos" class="hidden bg-gray-900 border border-gray-800 rounded-2xl p-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white flex items-center">
+                        <i class="fa-brands fa-youtube text-red-500 mr-2"></i>
+                        <span id="videosTitle">GODSEND 3X3 比賽影片</span>
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-1" id="videosDescription">觀看播放清單中的比賽影片。</p>
+                </div>
+                <a id="videosLink" href="https://youtube.com/playlist?list=PLKOOInQC11ws&amp;si=yRa0DRl0kej3nPPK" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-800 text-amber-400 hover:bg-gray-700 border border-gray-700 transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                    <span id="videosOpen">在 YouTube 開啟</span>
+                </a>
+            </div>
+            <iframe
+                id="videosFrame"
+                src="https://www.youtube-nocookie.com/embed/videoseries?list=PLKOOInQC11ws"
+                title="GODSEND 3X3 比賽影片"
+                class="w-full aspect-video rounded-xl border border-gray-800 bg-gray-950"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
         </section>
 
         <!-- Section 1: 10x10 Match Matrix View -->
@@ -588,6 +618,10 @@
                 scheduleTitle: "官方賽程表",
                 scheduleDescription: "查看 2026-2027 賽季完整賽程。",
                 scheduleOpen: "另開新視窗",
+                videosTitle: "GODSEND 3X3 比賽影片",
+                videosDescription: "觀看播放清單中的比賽影片。",
+                videosOpen: "在 YouTube 開啟",
+                videosTab: "比賽影片",
                 adminPanelTitle: '<i class="fa-solid fa-pen-to-square mr-2"></i> 管理員即時輸入與隊伍設定',
                 adminStatusTag: "登入狀態：可編輯賽程與隊名",
                 adminTeamRenameTitle: "自訂 10 支參賽隊伍名稱",
@@ -599,6 +633,7 @@
                 optNormal: "正常比分",
                 optForfeitA: "隊伍A缺席 (0-21)",
                 optForfeitB: "隊伍B缺席 (21-0)",
+                optForfeitBoth: "雙方棄權 (0-0)",
                 optResetUnplayed: "重置為未賽",
                 btnSaveScore: "儲存/更新賽果",
                 adminBracketAssignTitle: "附加賽及盃、碟、碗賽隊伍指定 (管理員專用)",
@@ -742,6 +777,10 @@
                 scheduleTitle: "Official League Schedule",
                 scheduleDescription: "View the full schedule for the 2026-2027 season.",
                 scheduleOpen: "Open in new tab",
+                videosTitle: "GODSEND 3X3 Match Videos",
+                videosDescription: "Watch match videos from the playlist.",
+                videosOpen: "Open in YouTube",
+                videosTab: "Match Videos",
                 adminPanelTitle: '<i class="fa-solid fa-pen-to-square mr-2"></i> Admin Management & Settings',
                 adminStatusTag: "Status: Live Editing Enabled",
                 adminTeamRenameTitle: "Customize 10 Team Names",
@@ -753,6 +792,7 @@
                 optNormal: "Normal Score",
                 optForfeitA: "Team A Forfeit (0-21)",
                 optForfeitB: "Team B Forfeit (21-0)",
+                optForfeitBoth: "Both Teams Forfeit (0-0)",
                 optResetUnplayed: "Reset to Unplayed",
                 btnSaveScore: "Save / Update Match",
                 adminBracketAssignTitle: "Play-In & Cup, Plate and Bowl Team Assignments (Admin)",
@@ -947,6 +987,11 @@
             }
             scheduleFrame.title = t.scheduleTitle;
             document.getElementById('scheduleLink').setAttribute('href', scheduleUrl);
+            document.getElementById('videosTitle').innerText = t.videosTitle;
+            document.getElementById('videosDescription').innerText = t.videosDescription;
+            document.getElementById('videosOpen').innerText = t.videosOpen;
+            document.getElementById('videosFrame').title = t.videosTitle;
+            document.getElementById('videosLink').setAttribute('href', 'https://youtube.com/playlist?list=PLKOOInQC11ws&si=yRa0DRl0kej3nPPK');
 
             document.getElementById('adminPanelTitle').innerHTML = t.adminPanelTitle;
             document.getElementById('adminStatusTag').innerText = t.adminStatusTag;
@@ -962,7 +1007,8 @@
                 matchTypeSelect.options[0].text = t.optNormal;
                 matchTypeSelect.options[1].text = t.optForfeitA;
                 matchTypeSelect.options[2].text = t.optForfeitB;
-                matchTypeSelect.options[3].text = t.optResetUnplayed;
+                matchTypeSelect.options[3].text = t.optForfeitBoth;
+                matchTypeSelect.options[4].text = t.optResetUnplayed;
             }
 
             document.getElementById('btnSaveScore').innerText = t.btnSaveScore;
@@ -1010,6 +1056,7 @@
             document.getElementById('tabStandingsText').innerText = t.tabStandings;
             document.getElementById('tabBracketsText').innerText = t.tabBrackets;
             document.getElementById('tabScheduleText').innerText = t.scheduleTitle;
+            document.getElementById('tabVideosText').innerText = t.videosTab;
             document.getElementById('btnExportText').innerText = t.btnExport;
 
             // Matrix
@@ -1211,16 +1258,18 @@
             const btnStandings = document.getElementById('tabBtnStandings');
             const btnBrackets = document.getElementById('tabBtnBrackets');
             const btnSchedule = document.getElementById('tabBtnSchedule');
+            const btnVideos = document.getElementById('tabBtnVideos');
 
             const secMatrix = document.getElementById('sectionMatrix');
             const secStandings = document.getElementById('sectionStandings');
             const secBrackets = document.getElementById('sectionBrackets');
             const secSchedule = document.getElementById('sectionSchedule');
+            const secVideos = document.getElementById('sectionVideos');
 
-            [btnMatrix, btnStandings, btnBrackets, btnSchedule].forEach(b => {
+            [btnMatrix, btnStandings, btnBrackets, btnSchedule, btnVideos].forEach(b => {
                 b.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gray-800 text-gray-400 hover:text-white";
             });
-            [secMatrix, secStandings, secBrackets, secSchedule].forEach(s => s.classList.add('hidden'));
+            [secMatrix, secStandings, secBrackets, secSchedule, secVideos].forEach(s => s.classList.add('hidden'));
 
             if (tab === 'matrix') {
                 btnMatrix.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
@@ -1234,6 +1283,9 @@
             } else if (tab === 'schedule') {
                 btnSchedule.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
                 secSchedule.classList.remove('hidden');
+            } else if (tab === 'videos') {
+                btnVideos.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-black";
+                secVideos.classList.remove('hidden');
             }
         }
 
@@ -1278,7 +1330,10 @@
                     teamB.averageGames++;
                 }
 
-                if (m.scoreA > m.scoreB) {
+                if (m.forfeitA && m.forfeitB) {
+                    teamA.forfeits++;
+                    teamB.forfeits++;
+                } else if (m.scoreA > m.scoreB) {
                     teamA.wins++;
                     teamA.totalPoints += 3;
 
@@ -1777,6 +1832,12 @@
                 scoreA.disabled = true;
                 scoreB.disabled = true;
                 container.classList.add('opacity-50');
+            } else if (status === 'FORFEIT_BOTH') {
+                scoreA.value = 0;
+                scoreB.value = 0;
+                scoreA.disabled = true;
+                scoreB.disabled = true;
+                container.classList.add('opacity-50');
             } else if (status === 'RESET_UNPLAYED') {
                 scoreA.value = 0;
                 scoreB.value = 0;
@@ -1828,15 +1889,15 @@
                 return;
             }
 
-            const forfeitA = matchType === 'FORFEIT_A';
-            const forfeitB = matchType === 'FORFEIT_B';
+            const forfeitA = matchType === 'FORFEIT_A' || matchType === 'FORFEIT_BOTH';
+            const forfeitB = matchType === 'FORFEIT_B' || matchType === 'FORFEIT_BOTH';
 
             const matchData = {
                 id: existingIndex >= 0 ? matches[existingIndex].id : Date.now(),
                 teamA,
                 teamB,
-                scoreA: forfeitA ? 0 : (forfeitB ? 21 : scoreA),
-                scoreB: forfeitA ? 21 : (forfeitB ? 0 : scoreB),
+                scoreA: matchType === 'FORFEIT_BOTH' || forfeitA ? 0 : (forfeitB ? 21 : scoreA),
+                scoreB: matchType === 'FORFEIT_BOTH' || forfeitB ? 0 : (forfeitA ? 21 : scoreB),
                 forfeitA,
                 forfeitB,
                 timestamp: new Date().toISOString()
